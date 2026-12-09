@@ -1,0 +1,7 @@
+{
+  "buildCommand": "npm --prefix apps/frontend install && npm --prefix apps/frontend run build",
+  "outputDirectory": "apps/frontend/dist",
+  "rewrites": [
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}

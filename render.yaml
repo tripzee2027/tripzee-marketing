@@ -1,0 +1,33 @@
+services:
+  - type: web
+    name: tripzee-marketing-backend
+    runtime: node
+    plan: free
+    buildCommand: npm --prefix apps/backend install && npx --prefix apps/backend prisma generate --schema=apps/backend/prisma/schema.prisma
+    startCommand: npm --prefix apps/backend start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 4000
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: FRONTEND_URL
+        sync: false
+      - key: PORTAL_BASE_URL
+        sync: false
+      - key: PORTAL_SYNC_MODE
+        value: auto
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
+      - key: META_PAGE_ID
+        sync: false
+      - key: META_PAGE_ACCESS_TOKEN
+        sync: false
+      - key: META_PUBLISH_MODE
+        value: mock

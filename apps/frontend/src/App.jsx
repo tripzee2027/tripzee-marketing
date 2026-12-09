@@ -50,8 +50,10 @@ export default function App() {
   const [aiTone, setAiTone] = useState('Professional');
   const [aiSourceId, setAiSourceId] = useState('');
 
+  const API_BASE = import.meta.env.VITE_API_URL || '';
+
   const apiFetch = async (url, options = {}) => {
-    const res = await fetch(url, {
+    const res = await fetch(`${API_BASE}${url}`, {
       ...options,
       headers: {
         'Content-Type': 'application/json',
