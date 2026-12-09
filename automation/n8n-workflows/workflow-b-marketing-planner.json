@@ -1,0 +1,8 @@
+{
+  "name": "Workflow B — Marketing Planner",
+  "nodes": [
+    { "parameters": { "rule": { "interval": [{ "field": "days", "daysInterval": 1 }] } }, "name": "Daily 9AM Trigger", "type": "n8n-nodes-base.scheduleTrigger", "typeVersion": 1, "position": [250, 300] },
+    { "parameters": { "url": "http://host.docker.internal:4000/api/portal/records", "sendHeaders": true, "headerParameters": { "parameters": [{ "name": "Authorization", "value": "Bearer {{$env.TRIPZEE_API_TOKEN}}" }] } }, "name": "Fetch Portal Records", "type": "n8n-nodes-base.httpRequest", "typeVersion": 4, "position": [500, 300] }
+  ],
+  "connections": { "Daily 9AM Trigger": { "main": [[{ "node": "Fetch Portal Records", "type": "main", "index": 0 }]] } }
+}

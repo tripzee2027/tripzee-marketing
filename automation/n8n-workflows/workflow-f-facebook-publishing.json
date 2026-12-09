@@ -1,0 +1,8 @@
+{
+  "name": "Workflow F — Facebook Publishing (Approval Gated)",
+  "nodes": [
+    { "parameters": { "rule": { "interval": [{ "field": "minutes", "minutesInterval": 15 }] } }, "name": "Queue Poller", "type": "n8n-nodes-base.scheduleTrigger", "typeVersion": 1, "position": [250, 300] },
+    { "parameters": { "url": "http://host.docker.internal:4000/api/content?status=SCHEDULED", "sendHeaders": true, "headerParameters": { "parameters": [{ "name": "Authorization", "value": "Bearer {{$env.TRIPZEE_API_TOKEN}}" }] } }, "name": "Fetch Scheduled Approved Posts", "type": "n8n-nodes-base.httpRequest", "typeVersion": 4, "position": [500, 300] }
+  ],
+  "connections": { "Queue Poller": { "main": [[{ "node": "Fetch Scheduled Approved Posts", "type": "main", "index": 0 }]] } }
+}

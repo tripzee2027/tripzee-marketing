@@ -1,0 +1,8 @@
+{
+  "name": "Workflow A — Portal Synchronization",
+  "nodes": [
+    { "parameters": { "rule": { "interval": [{ "field": "hours", "hoursInterval": 6 }] } }, "name": "Schedule Trigger", "type": "n8n-nodes-base.scheduleTrigger", "typeVersion": 1, "position": [250, 300] },
+    { "parameters": { "method": "POST", "url": "http://host.docker.internal:4000/api/portal/sync", "sendHeaders": true, "headerParameters": { "parameters": [{ "name": "Authorization", "value": "Bearer {{$env.TRIPZEE_API_TOKEN}}" }] } }, "name": "Sync Tripzee Portal", "type": "n8n-nodes-base.httpRequest", "typeVersion": 4, "position": [500, 300] }
+  ],
+  "connections": { "Schedule Trigger": { "main": [[{ "node": "Sync Tripzee Portal", "type": "main", "index": 0 }]] } }
+}

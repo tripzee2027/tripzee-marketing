@@ -1,0 +1,33 @@
+{
+  "brandName": "Tripzee",
+  "tagline": "Your Smart Travel Partner in Bangladesh",
+  "logoPath": "assets/brand/logo.svg",
+  "colors": {
+    "primaryDark": "#0E0B1F",
+    "navyLight": "#1C173A",
+    "primaryAccent": "#D4FF3A",
+    "accentDark": "#B8E619",
+    "primaryBrand": "#5B2EFF",
+    "secondaryLilac": "#C9B8FF",
+    "coralAccent": "#FF6B4A",
+    "background": "#FFFFFF",
+    "backgroundSoft": "#F6F5FA",
+    "mutedText": "#5C5872",
+    "border": "#E4E1EE"
+  },
+  "typography": {
+    "display": "Unbounded",
+    "body": "Space Grotesk",
+    "bengali": "Hind Siliguri, Noto Sans Bengali, sans-serif"
+  },
+  "formats": {
+    "square": { "width": 1080, "height": 1080 },
+    "portrait": { "width": 1080, "height": 1350 },
+    "storyReel": { "width": 1080, "height": 1920 },
+    "landscape": { "width": 1200, "height": 630 }
+  },
+  "contact": {
+    "location": "Mohammadpur, Dhaka, Bangladesh",
+    "currency": "BDT"
+  }
+}

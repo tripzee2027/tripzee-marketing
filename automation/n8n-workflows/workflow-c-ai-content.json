@@ -1,0 +1,8 @@
+{
+  "name": "Workflow C — AI Content Generator",
+  "nodes": [
+    { "parameters": { "httpMethod": "POST", "path": "generate-content" }, "name": "Webhook", "type": "n8n-nodes-base.webhook", "typeVersion": 1, "position": [250, 300] },
+    { "parameters": { "method": "POST", "url": "http://host.docker.internal:4000/api/ai/generate", "sendHeaders": true, "headerParameters": { "parameters": [{ "name": "Authorization", "value": "Bearer {{$env.TRIPZEE_API_TOKEN}}" }] }, "sendBody": true, "bodyParameters": { "parameters": [{ "name": "category", "value": "={{$json.category}}" }, { "name": "language", "value": "BN_EN" }] } }, "name": "Generate Bilingual Draft", "type": "n8n-nodes-base.httpRequest", "typeVersion": 4, "position": [500, 300] }
+  ],
+  "connections": { "Webhook": { "main": [[{ "node": "Generate Bilingual Draft", "type": "main", "index": 0 }]] } }
+}

@@ -1,0 +1,9 @@
+@import "tailwindcss";
+
+body {
+  font-family: 'Space Grotesk', 'Hind Siliguri', system-ui, sans-serif;
+}
+
+h1, h2, h3, .font-display {
+  font-family: 'Unbounded', 'Space Grotesk', sans-serif;
+}

@@ -1,0 +1,232 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum ContentStatus {
+  DRAFT
+  GENERATING
+  NEEDS_REVIEW
+  PENDING_APPROVAL
+  APPROVED
+  SCHEDULED
+  PUBLISHING
+  PUBLISHED
+  FAILED
+  REJECTED
+  ARCHIVED
+}
+
+model Role {
+  id          String       @id @default(cuid())
+  name        String       @unique
+  description String?
+  permissions Permission[]
+  users       User[]
+  createdAt   DateTime     @default(now())
+}
+
+model Permission {
+  id     String @id @default(cuid())
+  action String @unique
+  roles  Role[]
+}
+
+model User {
+  id           String        @id @default(cuid())
+  name         String
+  email        String        @unique
+  passwordHash String
+  isActive     Boolean       @default(true)
+  roleId       String
+  role         Role          @relation(fields: [roleId], references: [id])
+  approvalLogs ApprovalLog[]
+  systemLogs   SystemLog[]
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+}
+
+model SocialAccount {
+  id             String   @id @default(cuid())
+  platform       String   @default("FACEBOOK")
+  pageId         String?
+  pageName       String?
+  accessTokenEnc String?
+  permissions    String[]
+  status         String   @default("DISCONNECTED")
+  lastPublishedAt DateTime?
+  lastError      String?
+  updatedAt      DateTime @updatedAt
+}
+
+model PortalConnection {
+  id           String          @id @default(cuid())
+  name         String          @unique
+  baseUrl      String
+  mode         String          @default("auto")
+  isActive     Boolean         @default(true)
+  lastSyncAt   DateTime?
+  lastStatus   String?
+  syncLogs     PortalSyncLog[]
+  updatedAt    DateTime        @updatedAt
+}
+
+model PortalSourceRecord {
+  id           String        @id @default(cuid())
+  externalId   String
+  recordType   String        // VISA | HOTEL | PACKAGE | DESTINATION | OFFER
+  title        String
+  country      String?
+  destination  String?
+  price        Float?
+  currency     String        @default("BDT")
+  imageUrl     String?
+  metadata     Json
+  checksum     String
+  needsReview  Boolean       @default(false)
+  contentItems ContentItem[]
+  syncedAt     DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  @@unique([externalId, recordType])
+  @@index([recordType])
+}
+
+model PortalSyncLog {
+  id           String           @id @default(cuid())
+  connectionId String
+  connection   PortalConnection @relation(fields: [connectionId], references: [id])
+  status       String
+  recordsFound Int              @default(0)
+  recordsSaved Int              @default(0)
+  changesCount Int              @default(0)
+  errorMessage String?
+  createdAt    DateTime         @default(now())
+}
+
+model BrandSetting {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  value     Json
+  updatedAt DateTime @updatedAt
+}
+
+model ContentItem {
+  id              String              @id @default(cuid())
+  title           String
+  category        String              // VISA | HOTEL | PACKAGE | DESTINATION | TIPS | OFFER
+  language        String              @default("BN_EN") // BN | EN | BN_EN
+  tone            String              @default("Professional")
+  caption         String
+  hashtags        String[]
+  status          ContentStatus       @default(DRAFT)
+  scheduledAt     DateTime?
+  publishedAt     DateTime?
+  sourceRecordId  String?
+  sourceRecord    PortalSourceRecord? @relation(fields: [sourceRecordId], references: [id])
+  versions        ContentVersion[]
+  assets          ContentAsset[]
+  approvalLogs    ApprovalLog[]
+  publishingQueue PublishingQueue[]
+  publishingLogs  PublishingLog[]
+  analytics       AnalyticsRecord[]
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+
+  @@index([status])
+  @@index([category])
+}
+
+model ContentVersion {
+  id            String      @id @default(cuid())
+  contentItemId String
+  contentItem   ContentItem @relation(fields: [contentItemId], references: [id], onDelete: Cascade)
+  versionNumber Int
+  caption       String
+  hashtags      String[]
+  createdAt     DateTime    @default(now())
+}
+
+model ContentAsset {
+  id            String       @id @default(cuid())
+  contentItemId String?
+  contentItem   ContentItem? @relation(fields: [contentItemId], references: [id], onDelete: SetNull)
+  assetType     String       // IMAGE | VIDEO
+  format        String       // 1080x1080 | 1080x1350 | 1080x1920 | 1200x630
+  filePath      String
+  templateName  String?
+  createdAt     DateTime     @default(now())
+}
+
+model ApprovalLog {
+  id            String      @id @default(cuid())
+  contentItemId String
+  contentItem   ContentItem @relation(fields: [contentItemId], references: [id], onDelete: Cascade)
+  approverId    String
+  approver      User        @relation(fields: [approverId], references: [id])
+  action        String      // APPROVED | REJECTED | REQUEST_EDIT
+  reason        String?
+  createdAt     DateTime    @default(now())
+}
+
+model PublishingQueue {
+  id            String      @id @default(cuid())
+  contentItemId String      @unique
+  contentItem   ContentItem @relation(fields: [contentItemId], references: [id], onDelete: Cascade)
+  platform      String      @default("FACEBOOK")
+  scheduledFor  DateTime
+  status        String      @default("QUEUED") // QUEUED | PROCESSING | DONE | FAILED
+  attempts      Int         @default(0)
+  lastError     String?
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+}
+
+model PublishingLog {
+  id            String      @id @default(cuid())
+  contentItemId String
+  contentItem   ContentItem @relation(fields: [contentItemId], references: [id], onDelete: Cascade)
+  platform      String      @default("FACEBOOK")
+  externalPostId String?
+  status        String      // SUCCESS | FAILED | MOCK_SUCCESS
+  responseJson  Json?
+  errorMessage  String?
+  createdAt     DateTime    @default(now())
+}
+
+model AnalyticsRecord {
+  id            String      @id @default(cuid())
+  contentItemId String?
+  contentItem   ContentItem? @relation(fields: [contentItemId], references: [id], onDelete: SetNull)
+  platform      String      @default("FACEBOOK")
+  impressions   Int         @default(0)
+  reach         Int         @default(0)
+  likes         Int         @default(0)
+  comments      Int         @default(0)
+  shares        Int         @default(0)
+  recordedAt    DateTime    @default(now())
+}
+
+model AutomationLog {
+  id           String   @id @default(cuid())
+  workflowName String
+  executionId  String?
+  status       String
+  summary      String?
+  createdAt    DateTime @default(now())
+}
+
+model SystemLog {
+  id        String   @id @default(cuid())
+  level     String   @default("INFO") // INFO | WARN | ERROR
+  module    String
+  message   String
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  meta      Json?
+  createdAt DateTime @default(now())
+}
