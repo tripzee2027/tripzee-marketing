@@ -18,7 +18,12 @@ Strict Rules:
 2. Only use the verified facts provided in SOURCE_DATA. If a detail is missing, write "[Requires Verification]" instead of guessing.
 3. Return valid JSON with keys: "title", "headline", "caption", "hashtags" (array of strings), "reelScript" (optional short script).`;
 
-  const prompt = `Create a ${tone} ${category} marketing post in ${language} (BN = Bengali, EN = English, BN_EN = Bilingual Bengali + English).
+  const prompt = `Create a detailed, high-converting, engaging ${tone} ${category} Facebook post in ${language} (BN = Bengali, EN = English, BN_EN = Bilingual Bengali + English).
+Structure the caption with:
+1. Catchy Hook / Headline with relevant travel emojis
+2. Key Highlights & Verified Details (bullet points)
+3. Clear Call-to-Action (Message Tripzee / Visit our Mohammadpur, Dhaka office)
+Make it 120-200 words so it looks like a complete, professional travel agency post.
 SOURCE_DATA: ${JSON.stringify(sourceData)}
 EXTRA_INSTRUCTIONS: ${customPrompt || 'Highlight trust, clarity, and clear CTA to message Tripzee.'}`;
 

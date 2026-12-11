@@ -169,6 +169,25 @@ export default function App() {
     }
   };
 
+  const handleImageUpload = (id, file) => {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async () => {
+      try {
+        setStatusMsg('Uploading image...');
+        await apiFetch(`/api/content/${id}/image`, {
+          method: 'POST',
+          body: JSON.stringify({ dataUrl: reader.result })
+        });
+        setStatusMsg('Image attached! Ready to publish with photo.');
+        loadDashboard();
+      } catch (err) {
+        setStatusMsg(err.message);
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
   if (!token) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#0E0B1F] p-4">
@@ -341,6 +360,19 @@ export default function App() {
                       <h4 className="font-bold text-base mt-2">{item.title}</h4>
                       <p className="text-sm text-[#5C5872] mt-1 whitespace-pre-line">{item.caption}</p>
                       <div className="text-xs text-[#5B2EFF] mt-2">{item.hashtags?.join(' ')}</div>
+                      {item.assets?.find((a) => a.assetType === 'IMAGE') && (
+                        <img
+                          src={item.assets.find((a) => a.assetType === 'IMAGE').filePath}
+                          alt="Post visual"
+                          className="mt-3 max-h-48 rounded-xl border border-[#E4E1EE] object-cover"
+                        />
+                      )}
+                      {item.status !== 'PUBLISHED' && (
+                        <label className="mt-3 inline-flex items-center gap-2 cursor-pointer bg-[#F6F5FA] hover:bg-[#E4E1EE] px-3 py-1.5 rounded-lg text-xs font-semibold border border-[#E4E1EE]">
+                          <Image size={14} /> Upload Image
+                          <input type="file" accept="image/*" className="hidden" onChange={(e) => handleImageUpload(item.id, e.target.files?.[0])} />
+                        </label>
+                      )}
                     </div>
                     <div className="flex gap-2 shrink-0">
                       {item.status !== 'APPROVED' && item.status !== 'PUBLISHED' && (

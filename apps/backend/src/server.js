@@ -192,6 +192,28 @@ app.patch('/api/content/:id', authenticate, requireRole('ADMIN', 'EDITOR', 'APPR
   res.json({ item });
 });
 
+// Upload custom image to a content item (base64 data URL)
+app.post('/api/content/:id/image', authenticate, requireRole('ADMIN', 'EDITOR', 'APPROVER'), async (req, res) => {
+  try {
+    const { dataUrl } = req.body || {};
+    if (!dataUrl || !dataUrl.startsWith('data:image/')) {
+      return res.status(400).json({ error: 'Valid image dataUrl required' });
+    }
+    const asset = await prisma.contentAsset.create({
+      data: {
+        contentItemId: req.params.id,
+        assetType: 'IMAGE',
+        format: 'custom',
+        filePath: dataUrl,
+        templateName: 'user-upload'
+      }
+    });
+    res.json({ asset });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 // Mandatory Approval Gate
 app.post('/api/approvals/:id/approve', authenticate, requireRole('ADMIN', 'APPROVER'), async (req, res) => {
   const { scheduledAt } = req.body || {};

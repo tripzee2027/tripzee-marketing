@@ -38,11 +38,33 @@ export async function publishToFacebook(contentItemId) {
   }
 
   const message = `${item.caption}\n\n${item.hashtags.join(' ')}`.trim();
-  const res = await fetch(`https://graph.facebook.com/v21.0/${pageId}/feed`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ message, access_token: token })
-  });
+  const imageAsset = item.assets?.find((a) => a.assetType === 'IMAGE');
+
+  let res;
+  if (imageAsset?.filePath) {
+    if (imageAsset.filePath.startsWith('data:image/')) {
+      const [meta, b64] = imageAsset.filePath.split(',');
+      const mime = meta.match(/data:(image\/[^;]+)/)?.[1] || 'image/jpeg';
+      const buf = Buffer.from(b64, 'base64');
+      const form = new FormData();
+      form.append('source', new Blob([buf], { type: mime }), 'tripzee-post.jpg');
+      form.append('caption', message);
+      form.append('access_token', token);
+      res = await fetch(`https://graph.facebook.com/v21.0/${pageId}/photos`, { method: 'POST', body: form });
+    } else {
+      res = await fetch(`https://graph.facebook.com/v21.0/${pageId}/photos`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: imageAsset.filePath, caption: message, access_token: token })
+      });
+    }
+  } else {
+    res = await fetch(`https://graph.facebook.com/v21.0/${pageId}/feed`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message, access_token: token })
+    });
+  }
   const data = await res.json();
 
   if (!res.ok) {
