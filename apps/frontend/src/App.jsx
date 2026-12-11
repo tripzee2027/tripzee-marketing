@@ -42,6 +42,7 @@ export default function App() {
   const [metrics, setMetrics] = useState(null);
   const [records, setRecords] = useState([]);
   const [contentItems, setContentItems] = useState([]);
+  const [publishingLogs, setPublishingLogs] = useState([]);
   const [statusMsg, setStatusMsg] = useState('');
 
   // AI Studio state
@@ -76,14 +77,16 @@ export default function App() {
   const loadDashboard = async () => {
     if (!token) return;
     try {
-      const [m, r, c] = await Promise.all([
+      const [m, r, c, p] = await Promise.all([
         apiFetch('/api/dashboard/metrics'),
         apiFetch('/api/portal/records'),
-        apiFetch('/api/content')
+        apiFetch('/api/content'),
+        apiFetch('/api/publishing/logs')
       ]);
       setMetrics(m);
       setRecords(r.records || []);
       setContentItems(c.items || []);
+      setPublishingLogs(p.logs || []);
     } catch (err) {
       setStatusMsg(err.message);
     }
@@ -357,7 +360,66 @@ export default function App() {
             </div>
           )}
 
-          {!['dashboard', 'portal', 'ai-studio', 'approval'].includes(activeTab) && (
+          {activeTab === 'published' && (
+            <div className="space-y-4">
+              <div className="bg-white rounded-2xl border border-[#E4E1EE] p-6">
+                <h3 className="font-bold text-lg mb-4">Published Posts & Facebook Activity ({publishingLogs.length})</h3>
+                {publishingLogs.length === 0 ? (
+                  <p className="text-sm text-[#5C5872]">No posts published yet.</p>
+                ) : (
+                  <div className="space-y-3">
+                    {publishingLogs.map((log) => (
+                      <div key={log.id} className="p-4 rounded-xl border border-[#E4E1EE] bg-[#F6F5FA] flex flex-col md:flex-row md:items-center justify-between gap-3">
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <span className={`text-xs font-bold px-2 py-0.5 rounded ${log.status === 'SUCCESS' ? 'bg-green-100 text-green-800' : log.status === 'MOCK_SUCCESS' ? 'bg-amber-100 text-amber-800' : 'bg-red-100 text-red-800'}`}>
+                              {log.status}
+                            </span>
+                            <span className="text-xs text-[#5C5872]">{new Date(log.createdAt).toLocaleString()}</span>
+                          </div>
+                          <div className="font-bold mt-1">{log.contentItem?.title || 'Post'}</div>
+                          <div className="text-xs text-[#5C5872] mt-1 line-clamp-2">{log.contentItem?.caption}</div>
+                          {log.errorMessage && <div className="text-xs text-red-600 mt-1">{log.errorMessage}</div>}
+                        </div>
+                        {log.externalPostId && !log.externalPostId.startsWith('mock_') && (
+                          <a
+                            href={`https://www.facebook.com/${log.externalPostId}`}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="shrink-0 bg-[#5B2EFF] text-white px-3 py-2 rounded-lg text-xs font-bold text-center"
+                          >
+                            View on Facebook
+                          </a>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'queue' && (
+            <div className="bg-white rounded-2xl border border-[#E4E1EE] p-6 space-y-3">
+              <h3 className="font-bold text-lg mb-2">Publishing Queue (Approved & Scheduled)</h3>
+              {contentItems.filter((i) => i.status === 'APPROVED' || i.status === 'SCHEDULED').map((item) => (
+                <div key={item.id} className="p-4 rounded-xl border border-[#E4E1EE] flex justify-between items-center gap-4">
+                  <div>
+                    <span className="text-xs font-bold px-2 py-0.5 rounded bg-[#D4FF3A] text-[#0E0B1F]">{item.status}</span>
+                    <div className="font-bold mt-1">{item.title}</div>
+                  </div>
+                  <button onClick={() => handlePublish(item.id)} className="bg-[#5B2EFF] text-white px-4 py-2 rounded-lg text-xs font-bold">
+                    Publish Now
+                  </button>
+                </div>
+              ))}
+              {contentItems.filter((i) => i.status === 'APPROVED' || i.status === 'SCHEDULED').length === 0 && (
+                <p className="text-sm text-[#5C5872]">No approved posts waiting in queue.</p>
+              )}
+            </div>
+          )}
+
+          {!['dashboard', 'portal', 'ai-studio', 'approval', 'published', 'queue'].includes(activeTab) && (
             <div className="bg-white rounded-2xl border border-[#E4E1EE] p-6">
               <h3 className="font-bold text-lg mb-2">{NAV_ITEMS.find((n) => n.id === activeTab)?.label}</h3>
               <p className="text-sm text-[#5C5872]">Module connected to Tripzee Marketing Command Center backend API.</p>

@@ -7,7 +7,7 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import path from 'node:path';
 import fs from 'node:fs/promises';
-import { PrismaClient } from '@prisma/client';
+import { prisma } from './db.js';
 import { authenticate, requireRole } from './middleware/auth.js';
 import { syncPortalData } from './services/portalSyncService.js';
 import { generateMarketingContent } from './services/aiService.js';
@@ -16,7 +16,6 @@ import { renderReelVideo } from './services/videoService.js';
 import { publishToFacebook } from './services/facebookService.js';
 
 const app = express();
-const prisma = new PrismaClient();
 const PORT = process.env.PORT || 4000;
 const JWT_SECRET = process.env.JWT_SECRET || 'tripzee_dev_secret_change_me';
 

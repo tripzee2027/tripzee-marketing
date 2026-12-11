@@ -41,21 +41,39 @@ EXTRA_INSTRUCTIONS: ${customPrompt || 'Highlight trust, clarity, and clear CTA t
     };
   }
 
-  const ai = new GoogleGenAI({ apiKey });
-  const response = await ai.models.generateContent({
-    model: MODEL,
-    contents: `${systemInstruction}\n\n${prompt}`,
-    config: { responseMimeType: 'application/json' }
-  });
+  try {
+    const ai = new GoogleGenAI({ apiKey });
+    const response = await ai.models.generateContent({
+      model: MODEL,
+      contents: `${systemInstruction}\n\n${prompt}`,
+      config: { responseMimeType: 'application/json' }
+    });
 
-  const parsed = JSON.parse(response.text || '{}');
-  return {
-    provider: 'gemini',
-    model: MODEL,
-    title: parsed.title || sourceData?.title || `Tripzee ${category}`,
-    headline: parsed.headline || parsed.title || '',
-    caption: parsed.caption || '',
-    hashtags: Array.isArray(parsed.hashtags) ? parsed.hashtags : ['#Tripzee'],
-    reelScript: parsed.reelScript || ''
-  };
+    const parsed = JSON.parse(response.text || '{}');
+    return {
+      provider: 'gemini',
+      model: MODEL,
+      title: parsed.title || sourceData?.title || `Tripzee ${category}`,
+      headline: parsed.headline || parsed.title || '',
+      caption: parsed.caption || '',
+      hashtags: Array.isArray(parsed.hashtags) ? parsed.hashtags : ['#Tripzee'],
+      reelScript: parsed.reelScript || ''
+    };
+  } catch (err) {
+    const title = sourceData?.title || `Tripzee ${category} Campaign`;
+    const priceText = sourceData?.price ? `৳${Number(sourceData.price).toLocaleString('en-US')} BDT` : '[Price Requires Verification]';
+    const caption = language === 'EN'
+      ? `Explore ${title} with Tripzee! Starting from ${priceText}. Contact our Dhaka office for verified details.`
+      : `ট্রিপজি (Tripzee)-এর সাথে ঘুরে আসুন! ${title} — ${priceText}। বিস্তারিত ও ভেরিফাইড তথ্যের জন্য আজই ইনবক্স করুন।`;
+    return {
+      provider: 'fallback-after-error',
+      model: MODEL,
+      errorNote: err.message,
+      title,
+      headline: title,
+      caption,
+      hashtags: ['#Tripzee', '#TravelBangladesh', `#${category.replace(/\s+/g, '')}`],
+      reelScript: `Scene 1: ${title}\nScene 2: ${priceText}\nScene 3: Inbox Tripzee!`
+    };
+  }
 }

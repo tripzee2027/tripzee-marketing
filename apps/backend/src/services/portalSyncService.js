@@ -1,7 +1,5 @@
 import crypto from 'node:crypto';
-import { PrismaClient } from '@prisma/client';
-
-const prisma = new PrismaClient();
+import { prisma } from '../db.js';
 
 const MOCK_PORTAL_DATA = [
   {
@@ -82,8 +80,15 @@ async function fetchJsonSafe(url) {
 
 export async function syncPortalData() {
   const connection = await prisma.portalConnection.findFirst({ where: { isActive: true } });
-  const baseUrl = connection?.baseUrl || process.env.PORTAL_BASE_URL || 'http://localhost:3000';
-  const mode = connection?.mode || process.env.PORTAL_SYNC_MODE || 'auto';
+  const envUrl = process.env.PORTAL_BASE_URL;
+  const baseUrl = (envUrl && envUrl !== 'http://localhost:3000')
+    ? envUrl.replace(/\/+$/, '')
+    : (connection?.baseUrl || envUrl || 'http://localhost:3000').replace(/\/+$/, '');
+  const mode = process.env.PORTAL_SYNC_MODE || connection?.mode || 'auto';
+
+  if (connection && envUrl && connection.baseUrl !== baseUrl) {
+    await prisma.portalConnection.update({ where: { id: connection.id }, data: { baseUrl } });
+  }
 
   let normalized = [];
   let usedSource = 'mock';
