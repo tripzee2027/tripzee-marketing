@@ -15,7 +15,7 @@ export async function publishToFacebook(contentItemId) {
   const pageId = process.env.META_PAGE_ID;
   const token = process.env.META_PAGE_ACCESS_TOKEN;
 
-  if (mode === 'mock' || !pageId || !token) {
+  if (mode === 'mock') {
     const mockPostId = `mock_fb_${Date.now()}`;
     await prisma.contentItem.update({
       where: { id: item.id },
@@ -31,6 +31,10 @@ export async function publishToFacebook(contentItemId) {
       }
     });
     return { status: 'MOCK_SUCCESS', externalPostId: mockPostId };
+  }
+
+  if (!pageId || !token) {
+    throw new Error('META_PAGE_ID or META_PAGE_ACCESS_TOKEN is missing in server environment.');
   }
 
   const message = `${item.caption}\n\n${item.hashtags.join(' ')}`.trim();
