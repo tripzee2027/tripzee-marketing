@@ -21,9 +21,10 @@ Strict Rules:
   const prompt = `Create a detailed, high-converting, engaging ${tone} ${category} Facebook post in ${language} (BN = Bengali, EN = English, BN_EN = Bilingual Bengali + English).
 Structure the caption with:
 1. Catchy Hook / Headline with relevant travel emojis
-2. Key Highlights & Verified Details (bullet points)
-3. Clear Call-to-Action (Message Tripzee / Visit our Mohammadpur, Dhaka office)
-Make it 120-200 words so it looks like a complete, professional travel agency post.
+2. Key Highlights & Verified Details (price, processing time, validity, allowed stay if present)
+3. If category is VISA or SOURCE_DATA includes requiredDocuments/checklist, list the exact **Required Documents (প্রয়োজনীয় কাগজপত্র)** in bullet points
+4. Clear Call-to-Action (Message Tripzee / Visit our Mohammadpur, Dhaka office)
+Make it 140-220 words so it looks like a complete, professional travel agency post.
 SOURCE_DATA: ${JSON.stringify(sourceData)}
 EXTRA_INSTRUCTIONS: ${customPrompt || 'Highlight trust, clarity, and clear CTA to message Tripzee.'}`;
 
